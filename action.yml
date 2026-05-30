@@ -1,0 +1,104 @@
+name: 'Pipery Kotlin CI'
+description: 'CI pipeline for Kotlin JVM, Android, and Multiplatform projects: SAST, SCA, lint, build, test, package, release, reintegration'
+inputs:
+  project_path:
+    description: 'Path to the Kotlin project source tree.'
+    required: false
+    default: '.'
+  config_file:
+    description: 'Path to Pipery config file.'
+    required: false
+    default: '.pipery/config.yaml'
+  build_tool:
+    description: 'Build tool to use: auto, gradle, or maven.'
+    required: false
+    default: 'auto'
+  java_version:
+    description: 'Java version to use.'
+    required: false
+    default: '21'
+  tests_path:
+    description: 'Gradle --tests pattern or Maven -Dtest value.'
+    required: false
+    default: ''
+  gradle_task:
+    description: 'Build task for Gradle projects.'
+    required: false
+    default: 'build'
+  maven_goal:
+    description: 'Build goal for Maven projects.'
+    required: false
+    default: 'package'
+  skip_sast:
+    description: 'Skip SAST step.'
+    required: false
+    default: 'false'
+  skip_sca:
+    description: 'Skip dependency scan step.'
+    required: false
+    default: 'false'
+  skip_lint:
+    description: 'Skip lint step.'
+    required: false
+    default: 'false'
+  skip_build:
+    description: 'Skip build step.'
+    required: false
+    default: 'false'
+  skip_test:
+    description: 'Skip test step.'
+    required: false
+    default: 'false'
+  skip_packaging:
+    description: 'Skip package collection step.'
+    required: false
+    default: 'false'
+  skip_release:
+    description: 'Skip release step.'
+    required: false
+    default: 'true'
+  skip_reintegration:
+    description: 'Skip reintegration step.'
+    required: false
+    default: 'true'
+  github_token:
+    description: 'GitHub token for release or reintegration.'
+    required: false
+    default: ''
+  log_file:
+    description: 'Path to the JSONL log file.'
+    required: false
+    default: 'pipery.jsonl'
+runs:
+  using: composite
+  steps:
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java_version }}
+    - id: main
+      name: Run Kotlin CI
+      shell: bash
+      run: ${{ github.action_path }}/src/main.sh
+      env:
+        INPUT_PROJECT_PATH: ${{ inputs.project_path }}
+        INPUT_CONFIG_FILE: ${{ inputs.config_file }}
+        INPUT_BUILD_TOOL: ${{ inputs.build_tool }}
+        INPUT_TESTS_PATH: ${{ inputs.tests_path }}
+        INPUT_GRADLE_TASK: ${{ inputs.gradle_task }}
+        INPUT_MAVEN_GOAL: ${{ inputs.maven_goal }}
+        INPUT_SKIP_SAST: ${{ inputs.skip_sast }}
+        INPUT_SKIP_SCA: ${{ inputs.skip_sca }}
+        INPUT_SKIP_LINT: ${{ inputs.skip_lint }}
+        INPUT_SKIP_BUILD: ${{ inputs.skip_build }}
+        INPUT_SKIP_TEST: ${{ inputs.skip_test }}
+        INPUT_SKIP_PACKAGING: ${{ inputs.skip_packaging }}
+        INPUT_SKIP_RELEASE: ${{ inputs.skip_release }}
+        INPUT_SKIP_REINTEGRATION: ${{ inputs.skip_reintegration }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github_token }}
+        INPUT_LOG_FILE: ${{ inputs.log_file }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+branding:
+  icon: package
+  color: purple
